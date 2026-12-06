@@ -15,6 +15,7 @@ class Media extends Model
         'year',
         'duration',
         'episodes',
+        'thumbnail',
     ];
 
     public function users()

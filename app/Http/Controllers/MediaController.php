@@ -6,6 +6,7 @@ use App\Http\Requests\StoreMediaRequest;
 use App\Http\Resources\MediaResource;
 use App\Models\Media;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class MediaController extends Controller
 {
@@ -22,7 +23,13 @@ class MediaController extends Controller
 
     public function store(StoreMediaRequest $request)
     {
-        $media = Media::create($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('thumbnail')) {
+            $data['thumbnail'] = $request->file('thumbnail')->store('media', 'public');
+        }
+
+        $media = Media::create($data);
 
         return (new MediaResource($media))
             ->response()
@@ -37,12 +44,25 @@ class MediaController extends Controller
 
     public function update(StoreMediaRequest $request, Media $medium)
     {
-        $medium->update($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('thumbnail')) {
+            if ($medium->thumbnail) {
+                Storage::disk('public')->delete($medium->thumbnail);
+            }
+            $data['thumbnail'] = $request->file('thumbnail')->store('media', 'public');
+        }
+
+        $medium->update($data);
         return new MediaResource($medium);
     }
 
     public function destroy(Media $medium)
     {
+        if ($medium->thumbnail) {
+            Storage::disk('public')->delete($medium->thumbnail);
+        }
+
         $medium->delete();
         return response()->json(['message' => 'Media berhasil dihapus']);
     }
