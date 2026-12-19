@@ -17,7 +17,6 @@ class AuthController extends Controller
             'password' => $request->password,
         ]);
 
-        // Refresh agar nilai default kolom 'role' dari database ikut terbaca
         $user->refresh();
 
         return response()->json([
