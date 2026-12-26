@@ -3,8 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Creator Studio - FlipPlay</title>
+    <title>Creator Studio — FlipPlay</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="./output.css" rel="stylesheet">
+    <link href="./styles.css" rel="stylesheet">
     <script>
         (function () {
             const token = localStorage.getItem("token");
@@ -20,106 +24,156 @@
         })();
     </script>
 </head>
-<body class="bg-page text-gray-800 font-sans antialiased min-h-screen">
+<body>
 
-    <nav class="bg-white border-b border-gray-200 sticky top-0 z-10">
-        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
-            <a href="./index.html" class="text-2xl font-bold text-black">
-                Flip<span class="text-blue-600">Play</span>
+    <nav class="fp-nav is-solid" aria-label="Navigasi Creator Studio">
+        <div class="fp-container fp-nav-inner">
+            <a href="./index.html" class="fp-brand">
+                <span class="fp-brand-mark" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
+                </span>
+                <span>FlipPlay<span class="dot">.</span></span>
             </a>
-            <ul class="flex items-center gap-6 text-sm md:text-base font-medium">
-                <li><a href="./index.html" class="hover:text-blue-600">Beranda</a></li>
+
+            <ul class="fp-nav-links">
+                <li><a href="./index.html" data-nav="beranda">Beranda</a></li>
                 <li id="creator-studio-menu">
-                    <a href="./creator.html" class="text-blue-600 font-semibold">Creator Studio</a>
+                    <a href="./creator.html" data-nav="creator" class="studio-link is-active">Creator Studio</a>
                 </li>
             </ul>
-            <div id="auth-nav" class="flex items-center gap-3"></div>
+
+            <div id="auth-nav" class="fp-nav-auth"></div>
+
+            <button type="button" id="mobile-menu-toggle" class="fp-menu-toggle" aria-label="Buka menu" aria-expanded="false" aria-controls="mobile-drawer">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
         </div>
     </nav>
 
-    <main class="max-w-6xl mx-auto px-4 py-10 space-y-8">
-        <div id="alert-box" class="hidden p-4 rounded-lg border text-sm font-medium"></div>
+    <aside id="mobile-drawer" class="fp-mobile-drawer" aria-label="Menu mobile">
+        <ul>
+            <li><a href="./index.html" data-nav="beranda">Beranda</a></li>
+            <li id="mobile-creator-menu">
+                <a href="./creator.html" data-nav="creator" class="is-active" style="color: var(--accent-hover); font-weight: 600;">Creator Studio</a>
+            </li>
+        </ul>
+        <div id="mobile-auth-nav" class="fp-mobile-auth"></div>
+    </aside>
 
-        <section class="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
-            <div class="flex items-center justify-between mb-5">
-                <h1 id="form-title" class="text-2xl font-bold text-gray-900">Tambah Konten Baru</h1>
-                <button type="button" id="cancel-edit-btn" class="hidden text-sm px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-100 cursor-pointer">
-                    Batal Edit
-                </button>
+    <main class="studio-main">
+        <div class="fp-container">
+            <div class="studio-top enter-up" style="--d: 0">
+                <div>
+                    <h1>Creator Studio</h1>
+                    <p>Kelola katalog movie dan series FlipPlay dari satu tempat.</p>
+                </div>
+                <div class="stat-strip" aria-label="Ringkasan katalog">
+                    <div class="stat-pill">Total <strong id="kpi-total">0</strong></div>
+                    <div class="stat-pill">Movie <strong id="kpi-movies">0</strong></div>
+                    <div class="stat-pill">Series <strong id="kpi-series">0</strong></div>
+                    <div class="stat-pill">Novel <strong id="kpi-novels">0</strong></div>
+                </div>
             </div>
 
-            <form id="media-form" class="grid grid-cols-1 md:grid-cols-2 gap-5" novalidate>
-                <input type="hidden" id="media-id" value="">
+            <div id="alert-box" class="alert-banner hidden" style="margin-bottom: 1.5rem;"></div>
 
-                <div>
-                    <label for="title" class="block text-sm font-medium mb-1">Judul</label>
-                    <input type="text" id="title" name="title" placeholder="Contoh: Interstellar"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none">
-                    <span id="error-title" class="text-xs text-gray-700 mt-1 block"></span>
-                </div>
-
-                <div>
-                    <label for="type" class="block text-sm font-medium mb-1">Tipe</label>
-                    <select id="type" name="type"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-600 outline-none">
-                        <option value="movie">Movie</option>
-                        <option value="series">Series</option>
-                    </select>
-                    <span id="error-type" class="text-xs text-gray-700 mt-1 block"></span>
-                </div>
-
-                <div>
-                    <label for="genre" class="block text-sm font-medium mb-1">Genre</label>
-                    <input type="text" id="genre" name="genre" placeholder="Contoh: Sci-Fi"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none">
-                    <span id="error-genre" class="text-xs text-gray-700 mt-1 block"></span>
-                </div>
-
-                <div>
-                    <label for="year" class="block text-sm font-medium mb-1">Tahun Rilis</label>
-                    <input type="number" id="year" name="year" placeholder="Contoh: 2024"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none">
-                    <span id="error-year" class="text-xs text-gray-700 mt-1 block"></span>
-                </div>
-
-                <div id="duration-group">
-                    <label for="duration" class="block text-sm font-medium mb-1">Durasi (menit)</label>
-                    <input type="number" id="duration" name="duration" placeholder="Contoh: 120"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none">
-                    <span id="error-duration" class="text-xs text-gray-700 mt-1 block"></span>
-                </div>
-
-                <div id="episodes-group" class="hidden">
-                    <label for="episodes" class="block text-sm font-medium mb-1">Jumlah Episode</label>
-                    <input type="number" id="episodes" name="episodes" placeholder="Contoh: 12"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none">
-                    <span id="error-episodes" class="text-xs text-gray-700 mt-1 block"></span>
-                </div>
-
-                <div class="md:col-span-2">
-                    <label for="thumbnail" class="block text-sm font-medium mb-1">
-                        Thumbnail (JPG, JPEG, PNG, WEBP — maks 10 MB)
-                    </label>
-                    <input type="file" id="thumbnail" name="thumbnail" accept="image/jpeg,image/png,image/webp"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white">
-                    <span id="error-thumbnail" class="text-xs text-gray-700 mt-1 block"></span>
-                    <img id="thumbnail-preview" src="" alt="Preview Thumbnail" class="hidden mt-3 h-32 rounded-lg border border-gray-200 object-cover">
-                </div>
-
-                <div class="md:col-span-2">
-                    <button type="submit" id="submit-btn"
-                        class="bg-blue-600 text-white font-semibold px-6 py-2.5 rounded-lg hover:bg-hover transition-colors cursor-pointer disabled:opacity-60">
-                        Simpan Konten
+            <section class="panel-card enter-up" style="--d: 1">
+                <div class="panel-header">
+                    <h2 id="form-title">Tambah Konten Baru</h2>
+                    <button type="button" id="cancel-edit-btn" class="btn btn-outline btn-sm hidden">
+                        Batal Edit
                     </button>
                 </div>
-            </form>
-        </section>
 
-        <section class="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
-            <h2 class="text-xl font-bold text-gray-900 mb-4">Daftar Konten FlipPlay</h2>
-            <p id="studio-status" class="text-sm text-gray-600 mb-4"></p>
-            <div id="studio-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-        </section>
+                <form id="media-form" class="form-grid" novalidate>
+                    <input type="hidden" id="media-id" value="">
+
+                    <div class="field">
+                        <label for="title">Judul</label>
+                        <input type="text" id="title" name="title" class="field-input" placeholder="Contoh: Interstellar">
+                        <span id="error-title" class="field-error"></span>
+                    </div>
+
+                    <div class="field">
+                        <label for="type">Tipe</label>
+                        <select id="type" name="type" class="field-select">
+                            <option value="movie">Movie</option>
+                            <option value="series">Series</option>
+                            <option value="novel">Novel</option>
+                        </select>
+                        <span id="error-type" class="field-error"></span>
+                    </div>
+
+                    <div class="field">
+                        <label for="genre">Genre</label>
+                        <input type="text" id="genre" name="genre" class="field-input" placeholder="Contoh: Sci-Fi">
+                        <span id="error-genre" class="field-error"></span>
+                    </div>
+
+                    <div class="field">
+                        <label for="year">Tahun Rilis</label>
+                        <input type="number" id="year" name="year" class="field-input" placeholder="Contoh: 2024">
+                        <span id="error-year" class="field-error"></span>
+                    </div>
+
+                    <div id="duration-group" class="field">
+                        <label for="duration">Durasi (menit)</label>
+                        <input type="number" id="duration" name="duration" class="field-input" placeholder="Contoh: 120">
+                        <span id="error-duration" class="field-error"></span>
+                    </div>
+
+                    <div id="episodes-group" class="field hidden">
+                        <label for="episodes">Jumlah Episode</label>
+                        <input type="number" id="episodes" name="episodes" class="field-input" placeholder="Contoh: 12">
+                        <span id="error-episodes" class="field-error"></span>
+                    </div>
+
+                    <div id="chapters-group" class="field hidden">
+                        <label for="chapters">Jumlah Bab</label>
+                        <input type="number" id="chapters" name="chapters" class="field-input" placeholder="Contoh: 24">
+                        <span id="error-chapters" class="field-error"></span>
+                    </div>
+
+                    <div class="field col-span-2">
+                        <label for="thumbnail">Thumbnail (JPG, JPEG, PNG, WEBP — maks 10 MB)</label>
+                        <div id="thumbnail-dropzone" class="dropzone">
+                            <input type="file" id="thumbnail" name="thumbnail" accept="image/jpeg,image/png,image/webp" aria-label="Pilih file thumbnail">
+                            <div class="dropzone-icon" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            </div>
+                            <div class="dropzone-text">
+                                <strong>Klik atau seret gambar ke sini</strong>
+                                <span>Format JPG, PNG, atau WEBP dengan rasio lanskap disarankan.</span>
+                            </div>
+                        </div>
+                        <span id="error-thumbnail" class="field-error"></span>
+                        <div id="preview-wrap" class="preview-wrap hidden">
+                            <img id="thumbnail-preview" src="" alt="Preview Thumbnail">
+                            <div class="preview-meta">
+                                <strong id="preview-name">Thumbnail dipilih</strong>
+                                <span id="preview-size">Siap diunggah</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-span-2">
+                        <button type="submit" id="submit-btn" class="btn btn-primary">
+                            Simpan Konten
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="panel-card enter-up" style="--d: 2">
+                <div class="panel-header">
+                    <h2>Daftar Konten FlipPlay</h2>
+                    <p id="studio-status"></p>
+                </div>
+                <div id="studio-list" class="studio-grid"></div>
+            </section>
+        </div>
     </main>
 
     <script src="./api.js"></script>
@@ -132,94 +186,169 @@
         const typeSelect = document.getElementById("type");
         const durationGroup = document.getElementById("duration-group");
         const episodesGroup = document.getElementById("episodes-group");
+        const chaptersGroup = document.getElementById("chapters-group");
         const thumbnailInput = document.getElementById("thumbnail");
+        const thumbnailDropzone = document.getElementById("thumbnail-dropzone");
+        const previewWrap = document.getElementById("preview-wrap");
         const thumbnailPreview = document.getElementById("thumbnail-preview");
+        const previewName = document.getElementById("preview-name");
+        const previewSize = document.getElementById("preview-size");
         const alertBox = document.getElementById("alert-box");
         const studioStatus = document.getElementById("studio-status");
         const studioList = document.getElementById("studio-list");
+        const kpiTotal = document.getElementById("kpi-total");
+        const kpiMovies = document.getElementById("kpi-movies");
+        const kpiSeries = document.getElementById("kpi-series");
+        const kpiNovels = document.getElementById("kpi-novels");
 
         let studioMedia = [];
+        let activeEditId = null;
 
-        function showAlert(message) {
+        function showAlert(message, type = "info") {
             alertBox.textContent = message;
-            alertBox.className = "p-4 rounded-lg border border-gray-300 bg-hero text-gray-900 text-sm font-medium";
+            alertBox.className = `alert-banner ${type}`;
             alertBox.classList.remove("hidden");
+            showToast(message, type);
+        }
+
+        function updateStats() {
+            const total = studioMedia.length;
+            const movies = studioMedia.filter((m) => m.type === "movie").length;
+            const series = studioMedia.filter((m) => m.type === "series").length;
+            const novels = studioMedia.filter((m) => m.type === "novel").length;
+            if (kpiTotal) kpiTotal.textContent = String(total);
+            if (kpiMovies) kpiMovies.textContent = String(movies);
+            if (kpiSeries) kpiSeries.textContent = String(series);
+            if (kpiNovels) kpiNovels.textContent = String(novels);
         }
 
         function toggleTypeFields() {
-            const isMovie = typeSelect.value === "movie";
-            durationGroup.classList.toggle("hidden", !isMovie);
-            episodesGroup.classList.toggle("hidden", isMovie);
+            const tipe = typeSelect.value;
+            durationGroup.classList.toggle("hidden", tipe !== "movie");
+            episodesGroup.classList.toggle("hidden", tipe !== "series");
+            chaptersGroup.classList.toggle("hidden", tipe !== "novel");
+        }
+
+        function showFilePreview(file) {
+            if (!file) return;
+            thumbnailPreview.src = URL.createObjectURL(file);
+            previewName.textContent = file.name;
+            const kb = Math.round(file.size / 1024);
+            previewSize.textContent = kb > 1024 ? `${(kb / 1024).toFixed(2)} MB` : `${kb} KB`;
+            previewWrap.classList.remove("hidden");
         }
 
         function resetFormState() {
             mediaForm.reset();
             mediaIdInput.value = "";
+            activeEditId = null;
             formTitle.textContent = "Tambah Konten Baru";
             submitBtn.textContent = "Simpan Konten";
             cancelEditBtn.classList.add("hidden");
-            thumbnailPreview.classList.add("hidden");
+            previewWrap.classList.add("hidden");
             thumbnailPreview.src = "";
+            previewName.textContent = "Thumbnail dipilih";
+            previewSize.textContent = "Siap diunggah";
             clearFieldErrors(mediaForm);
             toggleTypeFields();
+            document.querySelectorAll(".studio-card.is-editing").forEach((el) => el.classList.remove("is-editing"));
         }
 
         typeSelect.addEventListener("change", toggleTypeFields);
         cancelEditBtn.addEventListener("click", resetFormState);
 
         thumbnailInput.addEventListener("change", () => {
-            const file = thumbnailInput.files[0];
+            showFilePreview(thumbnailInput.files[0]);
+        });
+
+        ["dragenter", "dragover"].forEach((evtName) => {
+            thumbnailDropzone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                thumbnailDropzone.classList.add("is-dragover");
+            });
+        });
+        ["dragleave", "drop"].forEach((evtName) => {
+            thumbnailDropzone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                thumbnailDropzone.classList.remove("is-dragover");
+            });
+        });
+        thumbnailDropzone.addEventListener("drop", (e) => {
+            const file = e.dataTransfer?.files?.[0];
             if (file) {
-                thumbnailPreview.src = URL.createObjectURL(file);
-                thumbnailPreview.classList.remove("hidden");
+                thumbnailInput.files = e.dataTransfer.files;
+                showFilePreview(file);
             }
         });
 
         async function loadStudioMedia() {
             studioStatus.textContent = "Memuat daftar konten...";
-            studioList.innerHTML = "";
+            studioList.innerHTML = Array.from({ length: 3 })
+                .map(
+                    () => `
+                    <div class="skeleton-card" aria-hidden="true">
+                        <div class="skeleton-block skeleton-thumb"></div>
+                        <div class="skeleton-lines">
+                            <div class="skeleton-block skeleton-line" style="width: 35%;"></div>
+                            <div class="skeleton-block skeleton-line" style="width: 70%;"></div>
+                        </div>
+                    </div>
+                `
+                )
+                .join("");
 
             try {
                 const result = await apiFetch("/media");
                 studioMedia = Array.isArray(result.data) ? result.data : [];
+                updateStats();
 
                 if (studioMedia.length === 0) {
-                    studioStatus.textContent = "Belum ada konten. Tambahkan konten pertamamu di form atas.";
+                    studioStatus.textContent = "Belum ada konten.";
+                    studioList.innerHTML = `
+                        <div class="empty-state">
+                            <h3>Belum ada konten</h3>
+                            <p>Tambahkan konten pertamamu di form atas.</p>
+                        </div>
+                    `;
                     return;
                 }
 
                 studioStatus.textContent = `Total ${studioMedia.length} konten ditemukan.`;
 
-                studioList.innerHTML = studioMedia.map((item) => {
-                    const img = item.thumbnail_url
-                        ? `<img src="${aman(item.thumbnail_url)}" alt="${aman(item.title)}" class="w-full h-40 object-cover rounded-t-lg">`
-                        : `<div class="w-full h-40 bg-gray-200 flex items-center justify-center text-gray-500 text-sm rounded-t-lg">Tidak ada thumbnail</div>`;
+                studioList.innerHTML = studioMedia
+                    .map((item, idx) => {
+                        const typeClass = item.type === "series" ? "series" : item.type === "novel" ? "novel" : "";
+                        const img = item.thumbnail_url
+                            ? `<img src="${aman(item.thumbnail_url)}" alt="${aman(item.title)}" loading="lazy">`
+                            : `<div class="media-thumb-placeholder">Tidak ada thumbnail</div>`;
 
-                    return `
-                        <article class="border border-gray-200 rounded-lg overflow-hidden flex flex-col">
-                            ${img}
-                            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-                                <div>
-                                    <span class="text-xs uppercase font-semibold text-blue-600">${aman(item.type)}</span>
-                                    <h3 class="font-bold text-gray-900">${aman(item.title)}</h3>
-                                    <p class="text-xs text-gray-600">${aman(item.genre)} · ${aman(item.year)}</p>
+                        return `
+                            <article class="studio-card ${activeEditId === item.id ? "is-editing" : ""}" style="--i: ${idx}" data-studio-id="${item.id}">
+                                <div class="media-thumb">
+                                    ${img}
+                                    <span class="type-badge floating ${typeClass}">${aman(item.type)}</span>
                                 </div>
-                                <div class="flex gap-2">
-                                    <button type="button" onclick="editMedia(${item.id})"
-                                        class="flex-1 text-sm py-1.5 rounded-lg border border-gray-300 hover:bg-gray-100 cursor-pointer">
-                                        Edit
-                                    </button>
-                                    <button type="button" onclick="deleteMedia(${item.id})"
-                                        class="flex-1 text-sm py-1.5 rounded-lg bg-gray-900 text-white hover:bg-gray-700 cursor-pointer">
-                                        Hapus
-                                    </button>
+                                <div class="studio-card-body">
+                                    <div>
+                                        <h3 class="media-title">${aman(item.title)}</h3>
+                                        <p class="media-meta">${aman(item.genre)} &middot; ${aman(item.year)}</p>
+                                    </div>
+                                    <div class="studio-card-actions">
+                                        <button type="button" class="btn btn-outline btn-sm" onclick="editMedia(${item.id})">
+                                            Edit
+                                        </button>
+                                        <button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteMedia(${item.id})">
+                                            Hapus
+                                        </button>
+                                    </div>
                                 </div>
-                            </div>
-                        </article>
-                    `;
-                }).join("");
+                            </article>
+                        `;
+                    })
+                    .join("");
             } catch (error) {
                 studioStatus.textContent = `Gagal memuat konten: ${error.message}`;
+                studioList.innerHTML = "";
             }
         }
 
@@ -228,6 +357,7 @@
             if (!item) return;
 
             clearFieldErrors(mediaForm);
+            activeEditId = item.id;
             mediaIdInput.value = item.id;
             document.getElementById("title").value = item.title || "";
             typeSelect.value = item.type || "movie";
@@ -235,18 +365,26 @@
             document.getElementById("year").value = item.year || "";
             document.getElementById("duration").value = item.duration ?? "";
             document.getElementById("episodes").value = item.episodes ?? "";
+            document.getElementById("chapters").value = item.chapters ?? "";
 
             if (item.thumbnail_url) {
                 thumbnailPreview.src = item.thumbnail_url;
-                thumbnailPreview.classList.remove("hidden");
+                previewName.textContent = "Thumbnail saat ini";
+                previewSize.textContent = "Pilih file baru untuk mengganti";
+                previewWrap.classList.remove("hidden");
             } else {
-                thumbnailPreview.classList.add("hidden");
+                previewWrap.classList.add("hidden");
             }
 
             toggleTypeFields();
             formTitle.textContent = `Edit Konten: ${item.title}`;
             submitBtn.textContent = "Update Konten";
             cancelEditBtn.classList.remove("hidden");
+
+            document.querySelectorAll(".studio-card").forEach((el) => {
+                el.classList.toggle("is-editing", Number(el.dataset.studioId) === item.id);
+            });
+
             window.scrollTo({ top: 0, behavior: "smooth" });
         }
 
@@ -260,8 +398,13 @@
 
             if (typeSelect.value === "movie") {
                 formData.delete("episodes");
+                formData.delete("chapters");
+            } else if (typeSelect.value === "series") {
+                formData.delete("duration");
+                formData.delete("chapters");
             } else {
                 formData.delete("duration");
+                formData.delete("episodes");
             }
 
             if (!thumbnailInput.files[0]) {
@@ -278,16 +421,16 @@
 
             try {
                 await apiFetch(endpoint, { method: "POST", body: formData });
-                showAlert(editId ? "Konten berhasil diperbarui!" : "Konten baru berhasil ditambahkan!");
+                showAlert(editId ? "Konten berhasil diperbarui!" : "Konten baru berhasil ditambahkan!", "success");
                 resetFormState();
                 await loadStudioMedia();
             } catch (error) {
                 if (error.status === 422 && error.body?.errors) {
                     showFieldErrors(mediaForm, error.body.errors);
                 } else if (error.status === 403) {
-                    showAlert("Akses ditolak (403): kamu tidak memiliki hak akses creator.");
+                    showAlert("Akses ditolak (403): kamu tidak memiliki hak akses creator.", "error");
                 } else {
-                    showAlert(`Gagal menyimpan konten: ${error.message}`);
+                    showAlert(`Gagal menyimpan konten: ${error.message}`, "error");
                 }
             } finally {
                 submitBtn.disabled = false;
@@ -302,16 +445,17 @@
 
             try {
                 await apiFetch(`/media/${id}`, { method: "DELETE" });
-                showAlert("Konten berhasil dihapus.");
+                showAlert("Konten berhasil dihapus.", "success");
+                if (activeEditId === id) resetFormState();
                 await loadStudioMedia();
             } catch (error) {
                 if (error.status === 403) {
-                    showAlert("Akses ditolak (403): kamu tidak punya izin menghapus konten.");
+                    showAlert("Akses ditolak (403): kamu tidak punya izin menghapus konten.", "error");
                 } else if (error.status === 404) {
-                    showAlert("Konten tidak ditemukan atau sudah dihapus.");
+                    showAlert("Konten tidak ditemukan atau sudah dihapus.", "info");
                     await loadStudioMedia();
                 } else {
-                    showAlert(`Gagal menghapus konten: ${error.message}`);
+                    showAlert(`Gagal menghapus konten: ${error.message}`, "error");
                 }
             }
         }

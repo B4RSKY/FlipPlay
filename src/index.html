@@ -3,119 +3,214 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FlipPlay</title>
+    <title>FlipPlay — Movie &amp; Series</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="./output.css" rel="stylesheet">
+    <link href="./styles.css" rel="stylesheet">
 </head>
-<body class="bg-page text-gray-800 font-sans antialiased">
+<body>
 
-    <nav class="bg-white border-b border-gray-200 sticky top-0 z-10">
-        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
-            <a href="./index.html" class="text-2xl font-bold text-black">
-                Flip<span class="text-blue-600">Play</span>
+    <!-- Navbar -->
+    <nav class="fp-nav" aria-label="Navigasi utama">
+        <div class="fp-container fp-nav-inner">
+            <a href="/" class="fp-brand" data-scroll="beranda" data-nav="beranda">
+                <span class="fp-brand-mark" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
+                </span>
+                <span>FlipPlay<span class="dot">.</span></span>
             </a>
 
-            <ul class="flex flex-wrap items-center gap-6 text-sm md:text-base font-medium">
-                <li><a href="./index.html" class="hover:text-blue-600 transition-colors">Beranda</a></li>
-                <li><a href="#vibe-grid" class="hover:text-blue-600 transition-colors">Katalog</a></li>
-                <li><a href="#kontak" class="hover:text-blue-600 transition-colors">Kontak</a></li>
+            <ul class="fp-nav-links">
+                <li><a href="/" data-scroll="beranda" data-nav="beranda" class="is-active">Beranda</a></li>
+                <li><a href="/katalog" data-scroll="katalog" data-nav="katalog">Katalog</a></li>
+                <li><a href="/kontak" data-scroll="kontak" data-nav="kontak">Hubungi Kami</a></li>
                 <li id="creator-studio-menu" class="hidden">
-                    <a href="./creator.html" class="text-blue-600 font-semibold hover:text-hover transition-colors">
-                        Creator Studio
-                    </a>
+                    <a href="./creator.html" class="studio-link">Creator Studio</a>
                 </li>
             </ul>
 
-            <div id="auth-nav" class="flex items-center gap-3"></div>
+            <div id="auth-nav" class="fp-nav-auth"></div>
+
+            <button type="button" id="mobile-menu-toggle" class="fp-menu-toggle" aria-label="Buka menu" aria-expanded="false" aria-controls="mobile-drawer">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
         </div>
     </nav>
 
-    <main>
-        <header class="bg-hero py-20 px-4 text-center">
-            <div class="max-w-3xl mx-auto">
-                <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6 leading-tight">
-                    Semua Hiburan Digital Anda dalam Satu Tempat
+    <!-- Menu Mobile -->
+    <aside id="mobile-drawer" class="fp-mobile-drawer" aria-label="Menu mobile">
+        <ul>
+            <li><a href="/" data-scroll="beranda" data-nav="beranda" class="is-active">Beranda</a></li>
+            <li><a href="/katalog" data-scroll="katalog" data-nav="katalog">Katalog</a></li>
+            <li><a href="/kontak" data-scroll="kontak" data-nav="kontak">Hubungi Kami</a></li>
+            <li id="mobile-creator-menu" class="hidden">
+                <a href="./creator.html" style="color: var(--accent-hover); font-weight: 600;">Creator Studio</a>
+            </li>
+        </ul>
+        <div id="mobile-auth-nav" class="fp-mobile-auth"></div>
+    </aside>
+
+    <!-- Beranda -->
+    <header id="beranda" class="hero">
+        <div id="hero-backdrop" class="hero-backdrop" aria-hidden="true"></div>
+        <div class="hero-scrim" aria-hidden="true"></div>
+
+        <div class="fp-container hero-grid">
+            <div>
+                <h1 id="hero-title" class="hero-title enter-up" style="--d: 1">
+                    Sinema Pilihan,<br>Tanpa Distraksi.
                 </h1>
-                <p class="text-lg md:text-xl text-gray-600 mb-8">
-                    Nikmati koleksi terbaik movie dan series pilihan. Mulai petualangan visual Anda bersama FlipPlay sekarang.
+                <div id="hero-meta" class="hero-meta-row enter-up" style="--d: 2">
+                    <span>Movie, Series &amp; Novel</span>
+                    <span class="sep">&middot;</span>
+                    <span>Akses Cepat</span>
+                </div>
+                <p id="hero-desc" class="hero-desc enter-up" style="--d: 2">
+                    Jelajahi katalog film, serial, dan novel pilihan dari FlipPlay dalam satu ruang yang tenang, cepat, dan nyaman di perangkat apa saja.
                 </p>
-                <a href="#vibe-grid" class="inline-block bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg hover:bg-hover transition-colors shadow-sm">
-                    Lihat Katalog
-                </a>
-            </div>
-        </header>
-
-        <section id="vibe-grid" class="py-16 px-4 max-w-6xl mx-auto">
-            <h2 class="text-3xl font-bold text-center mb-4 text-gray-900">
-                Katalog FlipPlay
-            </h2>
-            <p class="text-gray-600 text-center mb-10">
-                Temukan movie dan series favoritmu langsung dari server FlipPlay.
-            </p>
-
-            <div class="max-w-xl mx-auto mb-6">
-                <label for="search-media" class="block mb-2 text-sm font-medium">
-                    Cari Judul
-                </label>
-                <input
-                    type="text"
-                    id="search-media"
-                    placeholder="Ketik judul movie atau series..."
-                    class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-600"
-                >
+                <div class="hero-actions enter-up" style="--d: 3">
+                    <a id="hero-primary-btn" href="/katalog" data-scroll="katalog" data-nav="katalog" class="btn btn-primary btn-lg">
+                        Jelajahi Katalog
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+                    </a>
+                    <a href="/katalog" data-scroll="katalog" data-nav="katalog" class="btn btn-ghost btn-lg">
+                        Semua Judul
+                    </a>
+                </div>
             </div>
 
-            <div class="flex flex-wrap justify-center gap-3 mb-8">
-                <button type="button" data-type="semua" class="filter-btn bg-blue-600 text-white px-5 py-2.5 rounded-lg cursor-pointer">
-                    Semua
-                </button>
-                <button type="button" data-type="movie" class="filter-btn bg-white border border-gray-300 px-5 py-2.5 rounded-lg cursor-pointer">
-                    Movie
-                </button>
-                <button type="button" data-type="series" class="filter-btn bg-white border border-gray-300 px-5 py-2.5 rounded-lg cursor-pointer">
-                    Series
-                </button>
+            <div class="hero-stats enter-up" style="--d: 3" aria-label="Statistik katalog">
+                <div class="hero-stat">
+                    <strong id="stat-total">&mdash;</strong>
+                    <span>Total Judul</span>
+                </div>
+                <div class="hero-stat">
+                    <strong id="stat-movies">&mdash;</strong>
+                    <span>Movie</span>
+                </div>
+                <div class="hero-stat">
+                    <strong id="stat-series">&mdash;</strong>
+                    <span>Series</span>
+                </div>
+                <div class="hero-stat">
+                    <strong id="stat-novels">&mdash;</strong>
+                    <span>Novel</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Katalog Media -->
+    <main id="katalog" class="catalog-section">
+        <div class="fp-container">
+            <div class="catalog-head reveal">
+                <div>
+                    <h2>Katalog Media</h2>
+                    <p>Cari berdasarkan judul atau genre, lalu saring sesuai format tontonan.</p>
+                </div>
             </div>
 
-            <p id="status-media" class="text-center text-gray-600 mb-6"></p>
-
-            <div id="media-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
-
-            <div id="pagination" class="flex justify-center gap-3 mt-10"></div>
-        </section>
-
-        <section id="kontak" class="bg-white py-16 px-4 border-t border-gray-200">
-            <div class="max-w-xl mx-auto">
-                <h2 class="text-3xl font-bold text-center mb-8 text-gray-900">Hubungi Kami</h2>
-                <form action="#" method="POST" class="flex flex-col gap-5">
-                    <div>
-                        <label for="nama" class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
-                        <input type="text" id="nama" name="nama" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none">
-                    </div>
-                    <div>
-                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Alamat Email</label>
-                        <input type="email" id="email" name="email" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none">
-                    </div>
-                    <div>
-                        <label for="pesan" class="block text-sm font-medium text-gray-700 mb-1">Pesan Anda</label>
-                        <textarea id="pesan" name="pesan" rows="4" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none"></textarea>
-                    </div>
-                    <button type="submit" class="w-full bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg hover:bg-hover transition-colors shadow-sm">
-                        Kirim Pesan
+            <div class="catalog-toolbar reveal" style="--d: 1">
+                <div class="search-box">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" id="search-media" placeholder="Cari judul atau genre..." aria-label="Cari judul atau genre">
+                    <button type="button" id="search-clear" class="search-clear hidden" aria-label="Hapus pencarian">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                     </button>
-                </form>
+                </div>
+
+                <div class="segmented-filter" role="group" aria-label="Filter tipe media">
+                    <span id="filter-indicator" class="filter-indicator" aria-hidden="true"></span>
+                    <button type="button" class="filter-btn is-active" data-type="semua" aria-pressed="true">Semua</button>
+                    <button type="button" class="filter-btn" data-type="movie" aria-pressed="false">Movie</button>
+                    <button type="button" class="filter-btn" data-type="series" aria-pressed="false">Series</button>
+                    <button type="button" class="filter-btn" data-type="novel" aria-pressed="false">Novel</button>
+                </div>
             </div>
-        </section>
+
+            <p id="status-media" class="status-text" aria-live="polite"></p>
+            <div id="media-list" class="media-grid"></div>
+            <div id="pagination" class="pagination" aria-label="Navigasi halaman"></div>
+        </div>
     </main>
 
-    <footer class="bg-gray-900 text-gray-400 py-8 px-4">
-        <div class="max-w-6xl mx-auto">
-            <h2 class="text-xl font-bold text-white mb-2">FlipPlay</h2>
-            <p class="mb-4 text-sm">Platform hiburan digital terpadu.</p>
-            <p class="text-sm text-center">&copy; 2026 FlipPlay. Hak Cipta Dilindungi.</p>
+    <!-- Hubungi Kami -->
+    <section id="kontak" class="contact-section">
+        <div class="fp-container contact-grid">
+            <div class="contact-info reveal">
+                <h2>Hubungi Kami</h2>
+                <p>Ada saran film, serial baru, atau pertanyaan soal platform? Kirim pesan langsung melalui formulir ini.</p>
+            </div>
+
+            <form id="contact-form" class="contact-card form-grid reveal" style="--d: 1">
+                <div class="field">
+                    <label for="nama">Nama</label>
+                    <input type="text" id="nama" class="field-input" placeholder="Nama lengkap" required>
+                </div>
+
+                <div class="field">
+                    <label for="email-kontak">Email</label>
+                    <input type="email" id="email-kontak" class="field-input" placeholder="email@contoh.com" required>
+                </div>
+
+                <div class="field col-span-2">
+                    <label for="pesan">Pesan</label>
+                    <textarea id="pesan" class="field-textarea" placeholder="Tulis pesan kamu di sini..." required></textarea>
+                </div>
+
+                <div class="col-span-2">
+                    <button type="submit" class="btn btn-primary">
+                        Kirim Pesan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="fp-footer">
+        <div class="fp-container fp-footer-inner">
+            <div>
+                <div class="fp-footer-brand">FlipPlay<span>.</span></div>
+                <p>Portal katalog Movie &amp; Series berbasis web.</p>
+            </div>
+            <div class="copy">&copy; 2026 FlipPlay. All rights reserved.</div>
         </div>
     </footer>
 
+    <!-- Modal Detail Media -->
+    <div id="media-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modal-title">
+        <div class="modal-dialog">
+            <button type="button" id="modal-close" class="modal-close" aria-label="Tutup detail">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <div id="modal-cover" class="modal-cover"></div>
+            <div class="modal-body">
+                <span id="modal-type" class="type-badge">movie</span>
+                <h2 id="modal-title" class="modal-title">-</h2>
+                <div class="modal-specs">
+                    <div class="spec-box">
+                        <div class="spec-label">Genre</div>
+                        <div id="modal-genre" class="spec-value">-</div>
+                    </div>
+                    <div class="spec-box">
+                        <div class="spec-label">Tahun</div>
+                        <div id="modal-year" class="spec-value">-</div>
+                    </div>
+                    <div class="spec-box">
+                        <div id="modal-extra-label" class="spec-label">Durasi</div>
+                        <div id="modal-extra-value" class="spec-value">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="./api.js"></script>
-    <script src="./script.js" defer></script>
+    <script src="./script.js"></script>
 </body>
 </html>

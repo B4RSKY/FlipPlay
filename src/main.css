@@ -1,9 +1,13 @@
 @import "tailwindcss";
 
 @theme {
-    --color-page: #f3f3f3;
-    --color-hero: #eff6ff;
+    --color-page: #09090b;
+    --color-hero: #0f172a;
+    --color-surface: #121215;
 
-    --color-blue-600: #2563eb;
-    --color-hover: #1d4ed8;
+    --color-blue-600: #3b82f6;
+    --color-hover: #2563eb;
+
+    --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
 }
