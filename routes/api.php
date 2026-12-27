@@ -10,6 +10,7 @@ Route::prefix('auth')->group(function () {
     Route::post('login', [AuthController::class, 'login']);
 });
 
+Route::get('media/stats', [MediaController::class, 'stats']);
 Route::apiResource('media', MediaController::class)->only(['index', 'show']);
 
 Route::middleware('auth:api')->group(function () {
@@ -17,6 +18,10 @@ Route::middleware('auth:api')->group(function () {
         Route::get('me', [AuthController::class, 'me']);
         Route::post('logout', [AuthController::class, 'logout']);
     });
+
+    Route::get('/collection', [UserController::class, 'myCollection']);
+    Route::post('/collection', [UserController::class, 'storeMyCollection']);
+    Route::delete('/collection/{media}', [UserController::class, 'destroyMyCollection']);
 
     Route::get('/users/{user}', [UserController::class, 'show']);
     Route::post('/users/{user}/collection', [UserController::class, 'addToCollection']);

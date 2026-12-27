@@ -66,4 +66,21 @@ class MediaController extends Controller
         $medium->delete();
         return response()->json(['message' => 'Media berhasil dihapus']);
     }
+
+    public function stats()
+    {
+        $counts = Media::selectRaw("
+            COUNT(*) as total,
+            SUM(CASE WHEN type = 'movie' THEN 1 ELSE 0 END) as movie,
+            SUM(CASE WHEN type = 'series' THEN 1 ELSE 0 END) as series,
+            SUM(CASE WHEN type = 'novel' THEN 1 ELSE 0 END) as novel
+        ")->first();
+
+        return response()->json([
+            'total'  => (int) ($counts->total ?? 0),
+            'movie'  => (int) ($counts->movie ?? 0),
+            'series' => (int) ($counts->series ?? 0),
+            'novel'  => (int) ($counts->novel ?? 0),
+        ]);
+    }
 }
