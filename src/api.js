@@ -32,7 +32,7 @@ async function apiFetch(endpoint, options = {}) {
         headers,
     });
 
-    if (response.status === 401) {
+    if (response.status === 401 && endpoint !== "/auth/login") {
         handleExpiredSession();
         const err = new Error("Sesi kamu telah berakhir, silakan login kembali.");
         err.status = 401;
@@ -71,6 +71,23 @@ async function logoutUser() {
         localStorage.removeItem("userRole");
         localStorage.removeItem("userName");
         window.location.href = "./login.html";
+    }
+}
+
+async function loadMediaStats() {
+    try {
+        const stats = await apiFetch("/media/stats");
+        const totalEl = document.querySelector("#stat-total");
+        const movieEl = document.querySelector("#stat-movies");
+        const seriesEl = document.querySelector("#stat-series");
+        const novelEl = document.querySelector("#stat-novels");
+
+        if (totalEl) totalEl.textContent = stats.total;
+        if (movieEl) movieEl.textContent = stats.movie;
+        if (seriesEl) seriesEl.textContent = stats.series;
+        if (novelEl) novelEl.textContent = stats.novel;
+    } catch (error) {
+        console.error("Gagal memuat counter:", error.message);
     }
 }
 
@@ -144,17 +161,25 @@ function renderNavbar() {
     const mobileAuthNav = document.getElementById("mobile-auth-nav");
     const creatorMenu = document.getElementById("creator-studio-menu");
     const mobileCreatorMenu = document.getElementById("mobile-creator-menu");
+    const koleksiMenu = document.getElementById("koleksi-menu");
+    const mobileKoleksiMenu = document.getElementById("mobile-koleksi-menu");
+    const koleksiSection = document.getElementById("koleksi");
 
     const token = localStorage.getItem("token");
     const role = localStorage.getItem("userRole") || "user";
     const userName = localStorage.getItem("userName") || "Pengguna";
     const inisial = userName.trim().charAt(0).toUpperCase() || "P";
+    const isLoggedIn = Boolean(token);
     const isCreator = Boolean(token && role === "creator");
+
+    if (koleksiMenu) koleksiMenu.classList.toggle("hidden", !isLoggedIn);
+    if (mobileKoleksiMenu) mobileKoleksiMenu.classList.toggle("hidden", !isLoggedIn);
+    if (koleksiSection) koleksiSection.classList.toggle("hidden", !isLoggedIn);
 
     if (creatorMenu) creatorMenu.classList.toggle("hidden", !isCreator);
     if (mobileCreatorMenu) mobileCreatorMenu.classList.toggle("hidden", !isCreator);
 
-    const htmlAuth = token
+    const htmlAuth = isLoggedIn
         ? `
             <span class="user-pill">
                 <span class="user-avatar" aria-hidden="true">${aman(inisial)}</span>

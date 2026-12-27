@@ -25,6 +25,9 @@
             <ul class="fp-nav-links">
                 <li><a href="/" data-scroll="beranda" data-nav="beranda" class="is-active">Beranda</a></li>
                 <li><a href="/katalog" data-scroll="katalog" data-nav="katalog">Katalog</a></li>
+                <li id="koleksi-menu" class="hidden">
+                    <a href="/koleksi" data-scroll="koleksi" data-nav="koleksi">Favorit</a>
+                </li>
                 <li><a href="/kontak" data-scroll="kontak" data-nav="kontak">Hubungi Kami</a></li>
                 <li id="creator-studio-menu" class="hidden">
                     <a href="./creator.html" class="studio-link">Creator Studio</a>
@@ -46,6 +49,9 @@
         <ul>
             <li><a href="/" data-scroll="beranda" data-nav="beranda" class="is-active">Beranda</a></li>
             <li><a href="/katalog" data-scroll="katalog" data-nav="katalog">Katalog</a></li>
+            <li id="mobile-koleksi-menu" class="hidden">
+                <a href="/koleksi" data-scroll="koleksi" data-nav="koleksi">Favorit</a>
+            </li>
             <li><a href="/kontak" data-scroll="kontak" data-nav="kontak">Hubungi Kami</a></li>
             <li id="mobile-creator-menu" class="hidden">
                 <a href="./creator.html" style="color: var(--accent-hover); font-weight: 600;">Creator Studio</a>
@@ -138,6 +144,24 @@
         </div>
     </main>
 
+    <!-- Koleksi Favorit (Hanya muncul saat sudah login) -->
+    <section id="koleksi" class="catalog-section hidden">
+        <div class="fp-container">
+            <div class="catalog-head reveal">
+                <div>
+                    <h2>Koleksi Favorit</h2>
+                    <p>Judul yang kamu simpan untuk ditonton atau dibaca nanti.</p>
+                </div>
+                <span id="koleksi-count" class="status-text"></span>
+            </div>
+
+            <div id="koleksi-grid" class="media-grid"></div>
+            <p id="koleksi-empty" class="status-text hidden">
+                Belum ada media di koleksi favorit.
+            </p>
+        </div>
+    </section>
+
     <!-- Hubungi Kami -->
     <section id="kontak" class="contact-section">
         <div class="fp-container contact-grid">
@@ -202,10 +226,11 @@
                         <div id="modal-year" class="spec-value">-</div>
                     </div>
                     <div class="spec-box">
-                        <div id="modal-extra-label" class="spec-label">Durasi</div>
+                        <div class="spec-label" id="modal-extra-label">Durasi</div>
                         <div id="modal-extra-value" class="spec-value">-</div>
                     </div>
                 </div>
+                <button type="button" id="modal-fav-btn" class="fav-btn modal-fav-btn hidden"></button>
             </div>
         </div>
     </div>

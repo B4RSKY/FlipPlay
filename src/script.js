@@ -1,6 +1,3 @@
-// ==========================================
-// 1. Ambil Elemen HTML
-// ==========================================
 const mediaList = document.getElementById("media-list");
 const statusMedia = document.getElementById("status-media");
 const searchMedia = document.getElementById("search-media");
@@ -8,6 +5,14 @@ const searchClearBtn = document.getElementById("search-clear");
 const filterButtons = document.querySelectorAll(".filter-btn");
 const filterIndicator = document.getElementById("filter-indicator");
 const paginationEl = document.getElementById("pagination");
+
+// Elemen Koleksi Favorit
+const koleksiSection = document.getElementById("koleksi");
+const koleksiMenu = document.getElementById("koleksi-menu");
+const mobileKoleksiMenu = document.getElementById("mobile-koleksi-menu");
+const koleksiGrid = document.getElementById("koleksi-grid");
+const koleksiEmpty = document.getElementById("koleksi-empty");
+const koleksiCount = document.getElementById("koleksi-count");
 
 // Elemen Hero
 const heroBackdrop = document.getElementById("hero-backdrop");
@@ -31,36 +36,45 @@ const modalGenre = document.getElementById("modal-genre");
 const modalYear = document.getElementById("modal-year");
 const modalExtraLabel = document.getElementById("modal-extra-label");
 const modalExtraValue = document.getElementById("modal-extra-value");
+const modalFavBtn = document.getElementById("modal-fav-btn");
 
 const contactForm = document.getElementById("contact-form");
 
 // State
 let mediaData = [];
+let koleksiData = [];
+let favoriteIds = new Set();
 let tipeAktif = "semua";
 let searchTimer = null;
 let spotlightItem = null;
+let modalItemAktif = null;
 
-// ==========================================
-// 2. Fungsi Navigasi Halus & Scroll Spy
-//    (Navbar ikut berubah saat diklik / discroll, URL tetap bersih tanpa '#')
-// ==========================================
+function sudahLogin() {
+    return Boolean(localStorage.getItem("token"));
+}
+
+function sinkronTampilanFavorit() {
+    const login = sudahLogin();
+    if (koleksiSection) koleksiSection.classList.toggle("hidden", !login);
+    if (koleksiMenu) koleksiMenu.classList.toggle("hidden", !login);
+    if (mobileKoleksiMenu) mobileKoleksiMenu.classList.toggle("hidden", !login);
+}
+
 function pindahKeSection(idSection, namaNav) {
     const target = document.getElementById(idSection);
-    if (!target) return;
+    if (!target || target.classList.contains("hidden")) return;
 
-    if (namaNav) setNavAktif(namaNav);
+    if (namaNav && typeof setNavAktif === "function") setNavAktif(namaNav);
     target.scrollIntoView({ behavior: "smooth", block: "start" });
 
-    // Bersihkan hash di URL agar tetap rapi
-    if (window.location.hash) {
-        history.replaceState(null, "", window.location.pathname);
-    }
+    history.replaceState(null, "", `${window.location.pathname}#${idSection}`);
 }
 
 function initScrollSpy() {
     const sections = [
         { id: "beranda", nav: "beranda" },
         { id: "katalog", nav: "katalog" },
+        { id: "koleksi", nav: "koleksi" },
         { id: "kontak", nav: "kontak" },
     ];
 
@@ -70,19 +84,19 @@ function initScrollSpy() {
 
         sections.forEach((sec) => {
             const el = document.getElementById(sec.id);
-            if (el && posisiScroll >= el.offsetTop) {
+            if (!el || el.classList.contains("hidden")) return;
+            if (posisiScroll >= el.offsetTop) {
                 aktif = sec.nav;
             }
         });
 
-        setNavAktif(aktif);
+        if (typeof setNavAktif === "function") setNavAktif(aktif);
     };
 
     window.addEventListener("scroll", cekPosisi, { passive: true });
     cekPosisi();
 }
 
-// Pasang event klik pada semua link navigasi section
 document.querySelectorAll("[data-scroll]").forEach((link) => {
     link.addEventListener("click", (e) => {
         e.preventDefault();
@@ -90,9 +104,7 @@ document.querySelectorAll("[data-scroll]").forEach((link) => {
     });
 });
 
-// ==========================================
-// 3. Fungsi Bantu Tampilan
-// ==========================================
+// Fungsi Bantu Tampilan
 function formatInfoMedia(item) {
     if (item.type === "movie") {
         return `${aman(item.duration ?? "-")} menit`;
@@ -109,7 +121,20 @@ function getKelasTipe(type) {
     return "";
 }
 
+function buatHtmlThumbnail(item) {
+    if (item.thumbnail_url) {
+        return `<img src="${aman(item.thumbnail_url)}" alt="Thumbnail ${aman(item.title)}" loading="lazy">`;
+    }
+    return `
+        <div class="media-thumb-placeholder">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg>
+            <span>No Cover</span>
+        </div>
+    `;
+}
+
 function tampilkanSkeleton(jumlah = 8) {
+    if (!mediaList) return;
     mediaList.innerHTML = Array.from({ length: jumlah })
         .map(
             () => `
@@ -138,9 +163,146 @@ function geserIndikatorFilter() {
     });
 }
 
-// ==========================================
-// 4. Spotlight Hero (Dinamis dari API)
-// ==========================================
+// Koleksi / Favorit User
+async function ambilKoleksi() {
+    sinkronTampilanFavorit();
+
+    if (!sudahLogin()) {
+        koleksiData = [];
+        favoriteIds = new Set();
+        if (koleksiGrid && koleksiEmpty) {
+            koleksiGrid.innerHTML = "";
+            if (koleksiCount) koleksiCount.textContent = "";
+        }
+        return;
+    }
+
+    if (!koleksiGrid) return;
+
+    try {
+        const result = await apiFetch("/collection");
+        koleksiData = Array.isArray(result?.data) ? result.data : [];
+        favoriteIds = new Set(koleksiData.map((item) => item.id));
+        tampilkanKoleksi();
+        if (mediaData.length > 0) tampilkanMedia();
+    } catch (error) {
+        koleksiData = [];
+        favoriteIds = new Set();
+        tampilkanKoleksi("Gagal memuat koleksi favorit.");
+    }
+}
+
+function tampilkanKoleksi(pesanKosong = "Belum ada media di koleksi favorit.") {
+    if (!koleksiGrid || !koleksiEmpty) return;
+
+    if (koleksiCount) {
+        koleksiCount.textContent = koleksiData.length > 0 ? `${koleksiData.length} judul` : "";
+    }
+
+    if (koleksiData.length === 0) {
+        koleksiGrid.innerHTML = "";
+        koleksiEmpty.textContent = pesanKosong;
+        koleksiEmpty.classList.remove("hidden");
+        return;
+    }
+
+    koleksiEmpty.classList.add("hidden");
+    koleksiGrid.innerHTML = koleksiData
+        .map((item, idx) => {
+            const kelasTipe = getKelasTipe(item.type);
+            return `
+                <article
+                    class="media-card"
+                    style="--i: ${idx}"
+                    tabindex="0"
+                    role="button"
+                    aria-label="Lihat detail ${aman(item.title)}"
+                    data-media-id="${item.id}"
+                >
+                    <div class="media-thumb">
+                        ${buatHtmlThumbnail(item)}
+                        <span class="type-badge floating ${kelasTipe}">${aman(item.type)}</span>
+                    </div>
+                    <div class="media-body">
+                        <h3 class="media-title">${aman(item.title)}</h3>
+                        <p class="media-meta">${aman(item.genre || "Umum")} &middot; ${aman(item.year || "-")}</p>
+                        <div class="media-footer-row">
+                            <span>${formatInfoMedia(item)}</span>
+                            <span class="media-arrow" aria-hidden="true">&rarr;</span>
+                        </div>
+                        <button type="button" class="fav-btn is-saved" data-fav-id="${item.id}">
+                            Hapus Favorit
+                        </button>
+                    </div>
+                </article>
+            `;
+        })
+        .join("");
+
+    koleksiGrid.querySelectorAll(".media-card").forEach((card) => {
+        const item = koleksiData.find((m) => m.id === Number(card.dataset.mediaId));
+        if (!item) return;
+
+        card.addEventListener("click", (e) => {
+            if (e.target.closest(".fav-btn")) return;
+            bukaModal(item);
+        });
+        card.addEventListener("keydown", (e) => {
+            if (e.target.closest(".fav-btn")) return;
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                bukaModal(item);
+            }
+        });
+    });
+
+    koleksiGrid.querySelectorAll(".fav-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            toggleFavorit(Number(btn.dataset.favId));
+        });
+    });
+}
+
+async function toggleFavorit(mediaId) {
+    if (!sudahLogin()) {
+        if (typeof showToast === "function") {
+            showToast("Silakan login dulu untuk menyimpan ke favorit.", "error");
+        }
+        return;
+    }
+
+    const sudahAda = favoriteIds.has(mediaId);
+
+    try {
+        if (sudahAda) {
+            await apiFetch(`/collection/${mediaId}`, { method: "DELETE" });
+            if (typeof showToast === "function") {
+                showToast("Media dihapus dari favorit.", "success");
+            }
+        } else {
+            await apiFetch("/collection", {
+                method: "POST",
+                body: JSON.stringify({ media_id: mediaId }),
+            });
+            if (typeof showToast === "function") {
+                showToast("Media ditambahkan ke favorit!", "success");
+            }
+        }
+
+        await ambilKoleksi();
+        if (modalItemAktif && modalItemAktif.id === mediaId) {
+            perbaruiTombolFavModal(modalItemAktif);
+        }
+        tampilkanMedia();
+    } catch (error) {
+        if (typeof showToast === "function") {
+            showToast(error.message || "Gagal memperbarui favorit.", "error");
+        }
+    }
+}
+
+// Spotlight Hero (Dinamis dari API)
 function perbaruiStatistik(list, meta) {
     const jumlahMovie = list.filter((item) => item.type === "movie").length;
     const jumlahSeries = list.filter((item) => item.type === "series").length;
@@ -164,23 +326,29 @@ function perbaruiHero(list) {
         heroEyebrow.textContent = labelTipe[unggulan.type] || "Sorotan FlipPlay";
     }
     heroTitle.textContent = unggulan.title || "FlipPlay";
-    heroMeta.innerHTML = `
-        <span>${aman(unggulan.genre || "Umum")}</span>
-        <span class="sep">&middot;</span>
-        <span>${aman(unggulan.year || "-")}</span>
-        <span class="sep">&middot;</span>
-        <span>${formatInfoMedia(unggulan)}</span>
-    `;
-    heroDesc.textContent = `Tersedia sekarang di katalog FlipPlay. Klik Lihat Detail untuk informasi lengkap ${unggulan.title}.`;
+    if (heroMeta) {
+        heroMeta.innerHTML = `
+            <span>${aman(unggulan.genre || "Umum")}</span>
+            <span class="sep">&middot;</span>
+            <span>${aman(unggulan.year || "-")}</span>
+            <span class="sep">&middot;</span>
+            <span>${formatInfoMedia(unggulan)}</span>
+        `;
+    }
+    if (heroDesc) {
+        heroDesc.textContent = `Tersedia sekarang di katalog FlipPlay. Klik Lihat Detail untuk informasi lengkap ${unggulan.title}.`;
+    }
 
-    heroPrimaryBtn.innerHTML = `
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
-        Lihat Detail
-    `;
-    heroPrimaryBtn.onclick = (e) => {
-        e.preventDefault();
-        bukaModal(spotlightItem);
-    };
+    if (heroPrimaryBtn) {
+        heroPrimaryBtn.innerHTML = `
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
+            Lihat Detail
+        `;
+        heroPrimaryBtn.onclick = (e) => {
+            e.preventDefault();
+            bukaModal(spotlightItem);
+        };
+    }
 
     if (heroBackdrop && unggulan.thumbnail_url) {
         const img = new Image();
@@ -194,34 +362,55 @@ function perbaruiHero(list) {
     }
 }
 
-// ==========================================
-// 5. Modal Detail Media
-// ==========================================
+function perbaruiTombolFavModal(item) {
+    if (!modalFavBtn) return;
+
+    if (!sudahLogin() || !item) {
+        modalFavBtn.classList.add("hidden");
+        return;
+    }
+
+    const sudahFav = favoriteIds.has(item.id);
+    modalFavBtn.classList.remove("hidden");
+    modalFavBtn.classList.toggle("is-saved", sudahFav);
+    modalFavBtn.textContent = sudahFav ? "★ Hapus dari Favorit" : "☆ Tambah ke Favorit";
+    modalFavBtn.onclick = () => toggleFavorit(item.id);
+}
+
+// Modal Detail Media
 function bukaModal(item) {
     if (!modalBackdrop || !item) return;
 
-    modalTitle.textContent = item.title || "-";
-    modalType.textContent = item.type || "media";
-    modalType.className = `type-badge ${getKelasTipe(item.type)}`;
-    modalGenre.textContent = item.genre || "-";
-    modalYear.textContent = item.year || "-";
+    if (modalTitle) modalTitle.textContent = item.title || "-";
+    if (modalType) {
+        modalType.textContent = item.type || "media";
+        modalType.className = `type-badge ${getKelasTipe(item.type)}`;
+    }
+    if (modalGenre) modalGenre.textContent = item.genre || "-";
+    if (modalYear) modalYear.textContent = item.year || "-";
 
-    if (item.type === "movie") {
-        modalExtraLabel.textContent = "Durasi";
-        modalExtraValue.textContent = item.duration ? `${item.duration} menit` : "-";
-    } else if (item.type === "novel") {
-        const bab = item.chapters ?? item.episodes;
-        modalExtraLabel.textContent = "Bab";
-        modalExtraValue.textContent = bab ? `${bab} bab` : "-";
-    } else {
-        modalExtraLabel.textContent = "Episode";
-        modalExtraValue.textContent = item.episodes ? `${item.episodes} episode` : "-";
+    if (modalExtraLabel && modalExtraValue) {
+        if (item.type === "movie") {
+            modalExtraLabel.textContent = "Durasi";
+            modalExtraValue.textContent = item.duration ? `${item.duration} menit` : "-";
+        } else if (item.type === "novel") {
+            const bab = item.chapters ?? item.episodes;
+            modalExtraLabel.textContent = "Bab";
+            modalExtraValue.textContent = bab ? `${bab} bab` : "-";
+        } else {
+            modalExtraLabel.textContent = "Episode";
+            modalExtraValue.textContent = item.episodes ? `${item.episodes} episode` : "-";
+        }
     }
 
-    modalCover.innerHTML = item.thumbnail_url
-        ? `<img src="${aman(item.thumbnail_url)}" alt="Cover ${aman(item.title)}">`
-        : `<div class="media-thumb-placeholder">Tidak ada thumbnail</div>`;
+    if (modalCover) {
+        modalCover.innerHTML = item.thumbnail_url
+            ? `<img src="${aman(item.thumbnail_url)}" alt="Cover ${aman(item.title)}">`
+            : `<div class="media-thumb-placeholder">Tidak ada thumbnail</div>`;
+    }
 
+    modalItemAktif = item;
+    perbaruiTombolFavModal(item);
     modalBackdrop.classList.add("is-open");
     modalBackdrop.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
@@ -232,12 +421,13 @@ function tutupModal() {
     modalBackdrop.classList.remove("is-open");
     modalBackdrop.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
+    modalItemAktif = null;
 }
 
-// ==========================================
-// 6. Render Katalog & Pagination
-// ==========================================
+// Render Katalog & Pagination
 function tampilkanMedia() {
+    if (!mediaList || !statusMedia) return;
+
     const hasil = mediaData.filter((item) => {
         if (tipeAktif === "semua") return true;
         return item.type === tipeAktif;
@@ -254,8 +444,8 @@ function tampilkanMedia() {
             </div>
         `;
         document.getElementById("reset-filter-btn")?.addEventListener("click", () => {
-            searchMedia.value = "";
-            searchClearBtn.classList.add("hidden");
+            if (searchMedia) searchMedia.value = "";
+            if (searchClearBtn) searchClearBtn.classList.add("hidden");
             tipeAktif = "semua";
             geserIndikatorFilter();
             ambilMedia(1);
@@ -268,14 +458,6 @@ function tampilkanMedia() {
     mediaList.innerHTML = hasil
         .map((item, idx) => {
             const kelasTipe = getKelasTipe(item.type);
-            const gambar = item.thumbnail_url
-                ? `<img src="${aman(item.thumbnail_url)}" alt="Thumbnail ${aman(item.title)}" loading="lazy">`
-                : `
-                    <div class="media-thumb-placeholder">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg>
-                        <span>No Cover</span>
-                    </div>
-                `;
 
             return `
                 <article
@@ -287,7 +469,7 @@ function tampilkanMedia() {
                     data-media-id="${item.id}"
                 >
                     <div class="media-thumb">
-                        ${gambar}
+                        ${buatHtmlThumbnail(item)}
                         <span class="type-badge floating ${kelasTipe}">${aman(item.type)}</span>
                         <span class="play-hint" aria-hidden="true">
                             <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
@@ -306,7 +488,6 @@ function tampilkanMedia() {
         })
         .join("");
 
-    // Buka modal saat kartu diklik atau ditekan Enter/Space
     mediaList.querySelectorAll(".media-card").forEach((card) => {
         const item = mediaData.find((m) => m.id === Number(card.dataset.mediaId));
         if (!item) return;
@@ -322,6 +503,7 @@ function tampilkanMedia() {
 }
 
 function tampilkanPagination(meta) {
+    if (!paginationEl) return;
     paginationEl.innerHTML = "";
     if (!meta || meta.last_page <= 1) return;
 
@@ -356,28 +538,28 @@ function tampilkanPagination(meta) {
     paginationEl.appendChild(tombolNext);
 }
 
-// ==========================================
-// 7. Ambil Data dari Backend Laravel
-// ==========================================
+// Ambil Data dari Backend Laravel
 async function ambilMedia(page = 1) {
+    if (!mediaList || !statusMedia) return;
+
     statusMedia.textContent = "Memuat katalog FlipPlay...";
     tampilkanSkeleton(8);
 
-    const keyword = searchMedia.value.trim();
+    const keyword = searchMedia ? searchMedia.value.trim() : "";
     const query = new URLSearchParams({ page });
     if (keyword) query.set("search", keyword);
 
     try {
         const result = await apiFetch(`/media?${query.toString()}`);
-        mediaData = Array.isArray(result.data) ? result.data : [];
+        mediaData = Array.isArray(result?.data) ? result.data : [];
 
         if (page === 1 && !keyword) {
-            perbaruiStatistik(mediaData, result.meta);
+            perbaruiStatistik(mediaData, result?.meta);
             perbaruiHero(mediaData);
         }
 
         tampilkanMedia();
-        tampilkanPagination(result.meta);
+        tampilkanPagination(result?.meta);
     } catch (error) {
         statusMedia.textContent = "";
         mediaList.innerHTML = `
@@ -391,16 +573,15 @@ async function ambilMedia(page = 1) {
     }
 }
 
-// ==========================================
-// 8. Event Listener
-// ==========================================
-searchMedia.addEventListener("input", () => {
-    searchClearBtn.classList.toggle("hidden", !searchMedia.value.trim());
+// Event Listener
+searchMedia?.addEventListener("input", () => {
+    searchClearBtn?.classList.toggle("hidden", !searchMedia.value.trim());
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => ambilMedia(1), 300);
 });
 
-searchClearBtn.addEventListener("click", () => {
+searchClearBtn?.addEventListener("click", () => {
+    if (!searchMedia) return;
     searchMedia.value = "";
     searchClearBtn.classList.add("hidden");
     searchMedia.focus();
@@ -415,22 +596,26 @@ filterButtons.forEach((btn) => {
     });
 });
 
-modalCloseBtn.addEventListener("click", tutupModal);
-modalBackdrop.addEventListener("click", (e) => {
+modalCloseBtn?.addEventListener("click", tutupModal);
+modalBackdrop?.addEventListener("click", (e) => {
     if (e.target === modalBackdrop) tutupModal();
 });
 document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") tutupModal();
 });
 
-contactForm.addEventListener("submit", (e) => {
+contactForm?.addEventListener("submit", (e) => {
     e.preventDefault();
-    const nama = document.getElementById("nama").value.trim() || "teman";
+    const nama = document.getElementById("nama")?.value.trim() || "teman";
     contactForm.reset();
-    showToast(`Terima kasih, ${nama}! Pesanmu sudah dikirim.`, "success");
+    if (typeof showToast === "function") {
+        showToast(`Terima kasih, ${nama}! Pesanmu sudah dikirim.`, "success");
+    }
 });
 
-// Jalankan pertama kali saat halaman dibuka
+// Inisialisasi
+sinkronTampilanFavorit();
 geserIndikatorFilter();
 initScrollSpy();
 ambilMedia(1);
+ambilKoleksi();
