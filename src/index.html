@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FlipPlay — Movie &amp; Series</title>
+    <title>FlipPlay - Movie &amp; Series</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -144,15 +144,35 @@
         </div>
     </main>
 
-    <!-- Koleksi Favorit (Hanya muncul saat sudah login) -->
+   <!-- Koleksi Favorit (Hanya muncul saat sudah login) -->
     <section id="koleksi" class="catalog-section hidden">
         <div class="fp-container">
             <div class="catalog-head reveal">
                 <div>
                     <h2>Koleksi Favorit</h2>
-                    <p>Judul yang kamu simpan untuk ditonton atau dibaca nanti.</p>
+                    <p>Judul yang kamu simpan beserta status menonton atau membacanya.</p>
                 </div>
-                <span id="koleksi-count" class="status-text"></span>
+
+                <!-- Filter Status (menyaring langsung ke Backend API) -->
+<div class="koleksi-filter-wrap">
+                    <div class="custom-dropdown" id="koleksi-filter-dropdown" data-value="">
+                        <button
+                            type="button"
+                            class="custom-dropdown-trigger is-filter"
+                            aria-haspopup="listbox"
+                            aria-expanded="false"
+                        >
+                            <span class="dropdown-label">Seluruh Koleksi</span>
+                            <svg class="dropdown-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <ul class="custom-dropdown-menu" role="listbox">
+                            <li role="option" data-value="" class="is-selected">Seluruh Koleksi</li>
+                            <li role="option" data-value="PLANNED">PLANNED</li>
+                            <li role="option" data-value="IN_PROGRESS">IN_PROGRESS</li>
+                            <li role="option" data-value="COMPLETED">COMPLETED</li>
+                        </ul>
+                    </div>
+                </div>
             </div>
 
             <div id="koleksi-grid" class="media-grid"></div>

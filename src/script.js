@@ -40,6 +40,8 @@ const modalFavBtn = document.getElementById("modal-fav-btn");
 
 const contactForm = document.getElementById("contact-form");
 
+const koleksiStatusFilter = document.getElementById("koleksi-status-filter");
+
 // State
 let mediaData = [];
 let koleksiData = [];
@@ -48,6 +50,7 @@ let tipeAktif = "semua";
 let searchTimer = null;
 let spotlightItem = null;
 let modalItemAktif = null;
+let koleksiStatusAktif = "";
 
 function sudahLogin() {
     return Boolean(localStorage.getItem("token"));
@@ -121,6 +124,18 @@ function getKelasTipe(type) {
     return "";
 }
 
+const LABEL_STATUS_KOLEKSI = {
+    PLANNED: "PLANNED",
+    IN_PROGRESS: "IN_PROGRESS",
+    COMPLETED: "COMPLETED",
+};
+
+function getKelasStatus(status) {
+    if (status === "COMPLETED") return "is-completed";
+    if (status === "IN_PROGRESS") return "is-progress";
+    return "is-planned";
+}
+
 function buatHtmlThumbnail(item) {
     if (item.thumbnail_url) {
         return `<img src="${aman(item.thumbnail_url)}" alt="Thumbnail ${aman(item.title)}" loading="lazy">`;
@@ -164,7 +179,7 @@ function geserIndikatorFilter() {
 }
 
 // Koleksi / Favorit User
-async function ambilKoleksi() {
+async function ambilKoleksi(status = koleksiStatusAktif) {
     sinkronTampilanFavorit();
 
     if (!sudahLogin()) {
@@ -172,7 +187,6 @@ async function ambilKoleksi() {
         favoriteIds = new Set();
         if (koleksiGrid && koleksiEmpty) {
             koleksiGrid.innerHTML = "";
-            if (koleksiCount) koleksiCount.textContent = "";
         }
         return;
     }
@@ -180,28 +194,36 @@ async function ambilKoleksi() {
     if (!koleksiGrid) return;
 
     try {
-        const result = await apiFetch("/collection");
+        const endpoint = status
+            ? `/collection?status=${encodeURIComponent(status)}`
+            : "/collection";
+
+        const result = await apiFetch(endpoint);
         koleksiData = Array.isArray(result?.data) ? result.data : [];
-        favoriteIds = new Set(koleksiData.map((item) => item.id));
+
+        // Perbarui Set favoriteIds hanya saat menampilkan seluruh koleksi (tanpa filter)
+        if (!status) {
+            favoriteIds = new Set(koleksiData.map((item) => item.id));
+        }
+
         tampilkanKoleksi();
         if (mediaData.length > 0) tampilkanMedia();
     } catch (error) {
         koleksiData = [];
-        favoriteIds = new Set();
         tampilkanKoleksi("Gagal memuat koleksi favorit.");
     }
 }
 
-function tampilkanKoleksi(pesanKosong = "Belum ada media di koleksi favorit.") {
+function tampilkanKoleksi(pesanKosong = null) {
     if (!koleksiGrid || !koleksiEmpty) return;
-
-    if (koleksiCount) {
-        koleksiCount.textContent = koleksiData.length > 0 ? `${koleksiData.length} judul` : "";
-    }
 
     if (koleksiData.length === 0) {
         koleksiGrid.innerHTML = "";
-        koleksiEmpty.textContent = pesanKosong;
+        koleksiEmpty.textContent =
+            pesanKosong ||
+            (koleksiStatusAktif
+                ? `Belum ada media dengan status ${koleksiStatusAktif}.`
+                : "Belum ada media di koleksi favorit.");
         koleksiEmpty.classList.remove("hidden");
         return;
     }
@@ -210,6 +232,8 @@ function tampilkanKoleksi(pesanKosong = "Belum ada media di koleksi favorit.") {
     koleksiGrid.innerHTML = koleksiData
         .map((item, idx) => {
             const kelasTipe = getKelasTipe(item.type);
+            const status = item.status || "PLANNED";
+            const kelasStatus = getKelasStatus(status);
             return `
                 <article
                     class="media-card"
@@ -222,6 +246,7 @@ function tampilkanKoleksi(pesanKosong = "Belum ada media di koleksi favorit.") {
                     <div class="media-thumb">
                         ${buatHtmlThumbnail(item)}
                         <span class="type-badge floating ${kelasTipe}">${aman(item.type)}</span>
+                        <span class="status-badge floating ${kelasStatus}">${aman(LABEL_STATUS_KOLEKSI[status] || status)}</span>
                     </div>
                     <div class="media-body">
                         <h3 class="media-title">${aman(item.title)}</h3>
@@ -230,25 +255,46 @@ function tampilkanKoleksi(pesanKosong = "Belum ada media di koleksi favorit.") {
                             <span>${formatInfoMedia(item)}</span>
                             <span class="media-arrow" aria-hidden="true">&rarr;</span>
                         </div>
-                        <button type="button" class="fav-btn is-saved" data-fav-id="${item.id}">
-                            Hapus Favorit
-                        </button>
+
+                        <div class="koleksi-card-controls">
+                            <div class="custom-dropdown card-status-dropdown" data-status-id="${item.id}" data-value="${status}">
+                                <button
+                                    type="button"
+                                    class="custom-dropdown-trigger ${kelasStatus}"
+                                    aria-haspopup="listbox"
+                                    aria-expanded="false"
+                                    aria-label="Ubah status ${aman(item.title)}"
+                                >
+                                    <span class="dropdown-label">${aman(LABEL_STATUS_KOLEKSI[status] || status)}</span>
+                                    <svg class="dropdown-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </button>
+                                <ul class="custom-dropdown-menu" role="listbox">
+                                    <li role="option" data-value="PLANNED" class="${status === "PLANNED" ? "is-selected" : ""}">PLANNED</li>
+                                    <li role="option" data-value="IN_PROGRESS" class="${status === "IN_PROGRESS" ? "is-selected" : ""}">IN_PROGRESS</li>
+                                    <li role="option" data-value="COMPLETED" class="${status === "COMPLETED" ? "is-selected" : ""}">COMPLETED</li>
+                                </ul>
+                            </div>
+                            <button type="button" class="fav-btn is-saved" data-fav-id="${item.id}">
+                                Hapus
+                            </button>
+                        </div>
                     </div>
                 </article>
             `;
         })
         .join("");
 
+    // Klik kartu untuk buka modal (kecuali klik tombol Hapus atau Custom Dropdown)
     koleksiGrid.querySelectorAll(".media-card").forEach((card) => {
         const item = koleksiData.find((m) => m.id === Number(card.dataset.mediaId));
         if (!item) return;
 
         card.addEventListener("click", (e) => {
-            if (e.target.closest(".fav-btn")) return;
+            if (e.target.closest(".fav-btn") || e.target.closest(".custom-dropdown")) return;
             bukaModal(item);
         });
         card.addEventListener("keydown", (e) => {
-            if (e.target.closest(".fav-btn")) return;
+            if (e.target.closest(".fav-btn") || e.target.closest(".custom-dropdown")) return;
             if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
                 bukaModal(item);
@@ -256,10 +302,103 @@ function tampilkanKoleksi(pesanKosong = "Belum ada media di koleksi favorit.") {
         });
     });
 
+    // Interaksi custom dropdown ubah status di setiap kartu
+    koleksiGrid.querySelectorAll(".card-status-dropdown").forEach((dropdown) => {
+        const trigger = dropdown.querySelector(".custom-dropdown-trigger");
+        const mediaId = Number(dropdown.dataset.statusId);
+
+        trigger.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const sedangBuka = dropdown.classList.contains("is-open");
+            tutupSemuaDropdown();
+            if (!sedangBuka) {
+                dropdown.classList.add("is-open");
+                trigger.setAttribute("aria-expanded", "true");
+            }
+        });
+
+        dropdown.querySelectorAll("li").forEach((opt) => {
+            opt.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const statusBaru = opt.dataset.value;
+                tutupSemuaDropdown();
+                if (statusBaru !== dropdown.dataset.value) {
+                    ubahStatusKoleksi(mediaId, statusBaru);
+                }
+            });
+        });
+    });
+
     koleksiGrid.querySelectorAll(".fav-btn").forEach((btn) => {
         btn.addEventListener("click", (e) => {
             e.stopPropagation();
             toggleFavorit(Number(btn.dataset.favId));
+        });
+    });
+}
+
+async function ubahStatusKoleksi(mediaId, statusBaru) {
+    if (!sudahLogin()) return;
+
+    try {
+        await apiFetch(`/collection/${mediaId}`, {
+            method: "PATCH",
+            body: JSON.stringify({ status: statusBaru }),
+        });
+
+        if (typeof showToast === "function") {
+            showToast(`Status berhasil diubah ke ${statusBaru}.`, "success");
+        }
+
+        await ambilKoleksi(koleksiStatusAktif);
+    } catch (error) {
+        if (typeof showToast === "function") {
+            showToast(error.message || "Gagal mengubah status koleksi.", "error");
+        }
+        await ambilKoleksi(koleksiStatusAktif);
+    }
+}
+
+function tutupSemuaDropdown() {
+    document.querySelectorAll(".custom-dropdown.is-open").forEach((dd) => {
+        dd.classList.remove("is-open");
+        dd.querySelector(".custom-dropdown-trigger")?.setAttribute("aria-expanded", "false");
+    });
+}
+
+// Tutup dropdown jika klik di luar
+document.addEventListener("click", (e) => {
+    if (!e.target.closest(".custom-dropdown")) {
+        tutupSemuaDropdown();
+    }
+});
+
+// Interaksi dropdown filter status di atas koleksi
+const filterDropdown = document.getElementById("koleksi-filter-dropdown");
+if (filterDropdown) {
+    const trigger = filterDropdown.querySelector(".custom-dropdown-trigger");
+    const label = filterDropdown.querySelector(".dropdown-label");
+
+    trigger?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const sedangBuka = filterDropdown.classList.contains("is-open");
+        tutupSemuaDropdown();
+        if (!sedangBuka) {
+            filterDropdown.classList.add("is-open");
+            trigger.setAttribute("aria-expanded", "true");
+        }
+    });
+
+    filterDropdown.querySelectorAll("li").forEach((opt) => {
+        opt.addEventListener("click", (e) => {
+            e.stopPropagation();
+            koleksiStatusAktif = opt.dataset.value;
+            filterDropdown.dataset.value = koleksiStatusAktif;
+            if (label) label.textContent = opt.textContent;
+            filterDropdown.querySelectorAll("li").forEach((li) => li.classList.remove("is-selected"));
+            opt.classList.add("is-selected");
+            tutupSemuaDropdown();
+            ambilKoleksi(koleksiStatusAktif);
         });
     });
 }
@@ -277,20 +416,23 @@ async function toggleFavorit(mediaId) {
     try {
         if (sudahAda) {
             await apiFetch(`/collection/${mediaId}`, { method: "DELETE" });
+            favoriteIds.delete(mediaId);
             if (typeof showToast === "function") {
                 showToast("Media dihapus dari favorit.", "success");
             }
         } else {
-            await apiFetch("/collection", {
+            const result = await apiFetch("/collection", {
                 method: "POST",
                 body: JSON.stringify({ media_id: mediaId }),
             });
+            favoriteIds.add(mediaId);
+            const statusAwal = result?.data?.status || "PLANNED";
             if (typeof showToast === "function") {
-                showToast("Media ditambahkan ke favorit!", "success");
+                showToast(`Ditambahkan ke koleksi dengan status ${statusAwal}!`, "success");
             }
         }
 
-        await ambilKoleksi();
+        await ambilKoleksi(koleksiStatusAktif);
         if (modalItemAktif && modalItemAktif.id === mediaId) {
             perbaruiTombolFavModal(modalItemAktif);
         }
@@ -578,6 +720,11 @@ searchMedia?.addEventListener("input", () => {
     searchClearBtn?.classList.toggle("hidden", !searchMedia.value.trim());
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => ambilMedia(1), 300);
+});
+
+koleksiStatusFilter?.addEventListener("change", () => {
+    koleksiStatusAktif = koleksiStatusFilter.value;
+    ambilKoleksi(koleksiStatusAktif);
 });
 
 searchClearBtn?.addEventListener("click", () => {
