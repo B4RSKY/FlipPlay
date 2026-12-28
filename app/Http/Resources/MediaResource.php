@@ -18,9 +18,12 @@ class MediaResource extends JsonResource
             'year'          => $this->year,
             'duration'      => $this->when($this->type === 'movie', $this->duration),
             'episodes'      => $this->when($this->type === 'series', $this->episodes),
-            'chapters' => $this->when($this->type === 'novel', $this->chapters),
+            'chapters'      => $this->when($this->type === 'novel', $this->chapters),
             'thumbnail'     => $this->thumbnail,
             'thumbnail_url' => $this->thumbnail ? url(Storage::url($this->thumbnail)) : null,
+            'status'        => $this->whenPivotLoaded('media_user', function () {
+                return $this->pivot->status;
+            }),
             'users'         => UserResource::collection($this->whenLoaded('users')),
         ];
     }
