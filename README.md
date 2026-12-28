@@ -492,6 +492,44 @@ Beberapa aspek keamanan yang diterapkan dalam FlipPlay:
 
 ---
 
+# Pembaruan Fitur: Status Koleksi Pribadi (FlipPlay)
+
+Pembaruan ini menambahkan manajemen status tontonan/bacaan pada fitur **Koleksi Pribadi (`Personal Collection`)** di proyek **FlipPlay** (Backend Laravel REST API + Frontend HTML/CSS/JS).
+
+---
+
+## Ringkasan Fitur Baru
+
+1. **Menampilkan Koleksi Beserta Statusnya**
+   - Setiap media yang tersimpan dalam koleksi pribadi pengguna kini menampilkan status masing-masing (`PLANNED`, `IN_PROGRESS`, atau `COMPLETED`).
+2. **Penentuan Status Awal Otomatis (`PLANNED`)**
+   - Saat pengguna menambahkan media baru ke koleksi pribadi, backend secara otomatis menetapkan status awal `PLANNED` (tidak menerima input status dari frontend) dan mengirimkan data media beserta status awalnya dalam respons JSON ke frontend.
+3. **Mengubah Status Koleksi**
+   - Pengguna dapat mengubah status media yang tersimpan di koleksi miliknya sendiri langsung dari frontend melalui panggilan API (`PATCH`).
+4. **Menyaring Koleksi Berdasarkan Status**
+   - Pengguna dapat memilih status tertentu (`PLANNED`, `IN_PROGRESS`, `COMPLETED`) atau memilih **Seluruh Koleksi** untuk menampilkan semua media tanpa filter. Penyaringan dilakukan langsung di backend melalui *query database*, bukan sekadar menyembunyikan elemen di frontend.
+
+---
+
+## Aturan Bisnis & Ketentuan Teknis
+
+- **Pilihan Status Terbatas:** Hanya menerima 3 nilai status:
+  - `PLANNED` — media sudah disimpan dan direncanakan untuk ditonton/dibaca.
+  - `IN_PROGRESS` — media sedang ditonton/dibaca.
+  - `COMPLETED` — media sudah selesai ditonton/dibaca.
+- **Validasi Ketat:** Status di luar 3 pilihan di atas wajib ditolak oleh backend (`422 Unprocessable Entity`).
+- **Otorisasi Kepemilikan:** Pengguna hanya dapat mengubah status media yang sudah tersimpan di koleksi miliknya sendiri (ditolak dengan `404 Not Found` jika tidak ada di koleksinya).
+- **Batasan Scope:** Pada fitur koleksi pribadi tidak disertakan fitur pencarian, pagination, statistik koleksi, maupun pengelompokan tambahan.
+
+---
+
+## Dokumentasi API Koleksi Pribadi
+
+Seluruh endpoint di bawah dilindungi middleware `auth:api` (JWT). Sertakan header berikut pada setiap *request*:
+
+Accept: application/json
+Authorization: Bearer <TOKEN_JWT>
+
 ## 🎯 Tujuan Pengembangan
 
 FlipPlay dikembangkan sebagai implementasi materi Praktikum Pemrograman Web, mulai dari pembuatan antarmuka, integrasi JavaScript, pengelolaan database, REST API, autentikasi JWT, hingga otorisasi berbasis role.
